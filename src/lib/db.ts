@@ -1,4 +1,5 @@
-import { createClient, type Client, type InValue } from "@libsql/client";
+import { createClient as createWebClient } from "@libsql/client/web";
+import type { Client, InValue } from "@libsql/client";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,15 +22,17 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, keyBuf);
 }
 
-function getClient(): Client {
+async function getClient(): Promise<Client> {
   if (!clientInstance) {
     const tursoUrl = process.env.TURSO_DATABASE_URL;
     if (tursoUrl) {
-      clientInstance = createClient({
+      // Pure JS HTTP client — zero native binary issues on Netlify/serverless
+      clientInstance = createWebClient({
         url: tursoUrl,
         authToken: process.env.TURSO_AUTH_TOKEN,
-      });
+      }) as unknown as Client;
     } else {
+      const { createClient } = await import("@libsql/client");
       const dataDir = path.join(process.cwd(), "data");
       if (!fs.existsSync(dataDir)) {
         fs.mkdirSync(dataDir, { recursive: true });
@@ -291,7 +294,7 @@ async function initializeSchema(client: Client) {
 }
 
 async function readyClient(): Promise<Client> {
-  const client = getClient();
+  const client = await getClient();
   if (!initPromise) {
     initPromise = initializeSchema(client).catch((err) => {
       initPromise = null;
