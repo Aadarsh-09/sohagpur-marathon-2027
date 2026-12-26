@@ -47,21 +47,21 @@ export async function POST(req: Request) {
       `
       INSERT INTO payments (
         registration_id, gateway, gateway_order_id, gateway_payment_id,
-        method, amount_inr, currency, status, verified_at
-      ) VALUES (?, 'upi_qr', ?, ?, 'UPI QR (Self-Confirmed)', ?, 'INR', 'paid', datetime('now'))
+        method, amount_inr, currency, status
+      ) VALUES (?, 'upi_qr', ?, ?, 'UPI QR', ?, 'INR', 'pending_verification')
     `,
       [reg.id, orderId, cleanUtr, reg.fee_inr]
     );
 
     await execute(
-      "UPDATE registrations SET status = 'confirmed', updated_at = datetime('now') WHERE id = ?",
+      "UPDATE registrations SET status = 'pending_verification', updated_at = datetime('now') WHERE id = ?",
       [reg.id]
     );
 
     return NextResponse.json({
       ok: true,
       registrationCode: reg.registration_code,
-      status: "confirmed",
+      status: "pending_verification",
     });
   } catch (err) {
     console.error("UPI QR submit error:", err);

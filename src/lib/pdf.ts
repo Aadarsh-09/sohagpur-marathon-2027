@@ -65,7 +65,11 @@ export function downloadConfirmationPdf(data: ConfirmationPdfData) {
   doc.text(data.bibNumber || "TBA (Assigned Pre-Expo)", 260, 180);
 
   doc.setTextColor(data.paymentStatus === "paid" ? 22 : 200, data.paymentStatus === "paid" ? 163 : 60, 74);
-  doc.text((data.paymentStatus || data.status).toUpperCase(), 410, 180);
+  doc.text(
+    (data.paymentStatus || data.status).replaceAll("_", " ").toUpperCase(),
+    410,
+    180
+  );
 
   // Details Table
   let y = 236;

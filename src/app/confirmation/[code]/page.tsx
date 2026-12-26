@@ -89,7 +89,7 @@ export default function ConfirmationPage() {
                 {isPaid
                   ? "Registration Confirmed"
                   : isPendingVerification
-                  ? "Payment Submitted — Pending Verification"
+                  ? "Submitted — Pending Payment Verification"
                   : "Registration Pending Payment"}
               </h1>
             </div>
@@ -97,6 +97,16 @@ export default function ConfirmationPage() {
         </div>
 
         <div className="p-6 sm:p-8 space-y-6">
+          {isPendingVerification && (
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+              <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+              <span>
+                Your registration is saved. Our organizing team will verify your UPI payment
+                against our bank statement and confirm your entry.
+              </span>
+            </div>
+          )}
+
           {/* Honest Email Delivery Status Banner */}
           {r.email_status === "not_configured" && (
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
@@ -130,7 +140,7 @@ export default function ConfirmationPage() {
                   isPaid ? "text-emerald-700" : "text-amber-600"
                 }`}
               >
-                {r.payment_status || r.status}
+                {(r.payment_status || r.status).replaceAll("_", " ")}
               </div>
             </div>
           </div>
