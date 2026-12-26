@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidAadhaar, isValidIndianMobile } from "./validators";
 
 export const registrationSchema = z.object({
   // Step 1: Runner & Race Details
@@ -8,12 +9,12 @@ export const registrationSchema = z.object({
   mobile: z
     .string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
+    .refine(isValidIndianMobile, "Enter a valid 10-digit Indian mobile number"),
   email: z.string().trim().email("Enter a valid email address").toLowerCase(),
   aadhaarNumber: z
     .string()
     .trim()
-    .regex(/^\d{12}$/, "Enter a valid 12-digit Aadhaar Card number for age verification"),
+    .refine(isValidAadhaar, "Enter a valid 12-digit Aadhaar Card number (checksum failed)"),
   bloodGroup: z.enum(["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-", "Unknown"]),
   address: z.string().trim().min(5, "Complete address is required").max(250),
   city: z.string().trim().min(2, "City is required").max(80),
@@ -26,7 +27,7 @@ export const registrationSchema = z.object({
   emergencyContactPhone: z
     .string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit emergency phone number"),
+    .refine(isValidIndianMobile, "Enter a valid 10-digit emergency phone number"),
 
   // Race Selection
   categoryId: z.number().int().positive("Select a race category"),

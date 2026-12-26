@@ -13,6 +13,7 @@ import {
   Globe,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { isValidAadhaar, isValidIndianMobile } from "@/lib/validators";
 
 interface Category {
   id: number;
@@ -179,10 +180,14 @@ function RegisterWizard() {
   const validateStep1 = (): string | null => {
     if (form.fullName.trim().length < 2) return "Please enter your full name.";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.dob)) return "Please enter your date of birth.";
-    if (!/^\d{12}$/.test(form.aadhaarNumber.trim()))
-      return "Enter a valid 12-digit Aadhaar Card number for age verification.";
-    if (!/^[6-9]\d{9}$/.test(form.mobile.trim()))
-      return "Enter a valid 10-digit Indian mobile number.";
+    if (!isValidAadhaar(form.aadhaarNumber))
+      return lang === "hi"
+        ? "कृपया सही 12-अंकीय आधार कार्ड नंबर दर्ज करें (गलत या नकली नंबर मान्य नहीं है)।"
+        : "Enter a valid 12-digit Aadhaar Card number (invalid checksum or random number).";
+    if (!isValidIndianMobile(form.mobile))
+      return lang === "hi"
+        ? "कृपया सही 10-अंकीय भारतीय मोबाइल नंबर दर्ज करें।"
+        : "Enter a valid 10-digit Indian mobile number.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       return "Enter a valid email address.";
     if (form.address.trim().length < 5) return "Please enter your complete address.";
@@ -191,8 +196,10 @@ function RegisterWizard() {
     if (!/^\d{6}$/.test(form.pinCode.trim())) return "Enter a valid 6-digit PIN code.";
     if (form.emergencyContactName.trim().length < 2)
       return "Emergency contact person is required.";
-    if (!/^[6-9]\d{9}$/.test(form.emergencyContactPhone.trim()))
-      return "Enter a valid 10-digit emergency contact number.";
+    if (!isValidIndianMobile(form.emergencyContactPhone))
+      return lang === "hi"
+        ? "कृपया सही 10-अंकीय आपातकालीन मोबाइल नंबर दर्ज करें।"
+        : "Enter a valid 10-digit emergency contact number.";
     if (!form.categoryId) return "Please select a race category.";
     return null;
   };
